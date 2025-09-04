@@ -1,0 +1,33 @@
+# FastAPI and web framework
+fastapi>=0.68.0
+uvicorn[standard]>=0.15.0
+python-multipart>=0.0.5
+
+# Authentication and security
+python-jose[cryptography]>=3.3.0
+passlib[bcrypt]>=1.7.4
+
+# Database
+sqlalchemy>=1.4.0
+
+# Encryption and security
+cryptography>=3.4.0
+
+# HTTP client
+requests>=2.25.0
+
+# Data validation and serialization
+pydantic>=1.8.0,<2.0.0
+
+# Logging
+structlog>=21.0.0
+
+# ML and data processing
+numpy>=1.21.0
+
+# Development and testing
+pytest>=6.0.0
+pytest-asyncio>=0.15.0# Multi
+-factor authentication
+pyotp>=2.9.0
+qrcode[pil]>=7.4.2

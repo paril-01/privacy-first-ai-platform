@@ -1,0 +1,120 @@
+# Backend Deployment for Kubernetes
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: privacy-platform-backend
+  namespace: privacy-platform
+  labels:
+    app: privacy-platform-backend
+    version: v1
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: privacy-platform-backend
+  template:
+    metadata:
+      labels:
+        app: privacy-platform-backend
+        version: v1
+    spec:
+      containers:
+      - name: backend
+        image: privacy-platform/backend:latest
+        ports:
+        - containerPort: 8000
+          name: http
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: privacy-platform-secrets
+              key: database-url
+        - name: SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: privacy-platform-secrets
+              key: secret-key
+        - name: REDIS_URL
+          valueFrom:
+            secretKeyRef:
+              name: privacy-platform-secrets
+              key: redis-url
+        - name: DEBUG
+          value: "false"
+        - name: LOG_LEVEL
+          value: "INFO"
+        - name: ALLOWED_ORIGINS
+          valueFrom:
+            configMapKeyRef:
+              name: privacy-platform-config
+              key: allowed-origins
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /api/v1/health/
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /api/v1/health/
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: logs
+          mountPath: /app/logs
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      - name: logs
+        emptyDir: {}
+      securityContext:
+        fsGroup: 1000
+      serviceAccountName: privacy-platform-backend
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: privacy-platform-backend-service
+  namespace: privacy-platform
+  labels:
+    app: privacy-platform-backend
+spec:
+  selector:
+    app: privacy-platform-backend
+  ports:
+  - name: http
+    port: 8000
+    targetPort: 8000
+    protocol: TCP
+  type: ClusterIP
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: privacy-platform-backend
+  namespace: privacy-platform

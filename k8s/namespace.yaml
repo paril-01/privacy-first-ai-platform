@@ -1,0 +1,8 @@
+# Kubernetes Namespace for Privacy-First Platform
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: privacy-platform
+  labels:
+    name: privacy-platform
+    environment: production
