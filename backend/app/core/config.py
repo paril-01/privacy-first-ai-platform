@@ -32,7 +32,8 @@ class Settings:
         self.REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379")
         
         # CORS settings
-        origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
+        default_origins = "http://localhost:3000,http://127.0.0.1:3000,https://*.railway.app,https://*.up.railway.app"
+        origins = os.getenv("ALLOWED_ORIGINS", default_origins)
         self.ALLOWED_ORIGINS = [origin.strip() for origin in origins.split(",")]
         
         # Privacy settings
