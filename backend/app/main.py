@@ -115,6 +115,15 @@ async def status():
         "version": "1.0.0"
     }
 
+@app.get("/api/v1/health")
+async def health():
+    """Direct health endpoint for Railway"""
+    return {
+        "status": "healthy",
+        "timestamp": "2024-01-01T00:00:00Z",
+        "version": "1.0.0"
+    }
+
 if __name__ == "__main__":
     uvicorn.run(
         "app.main:app",
